@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Заказы</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <h1>Заказы</h1>
+  <table id="ordersTable">
+    <thead>
+    <tr><th>ID</th><th>Дата</th><th>Статус</th><th>Блюда</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <a href="/menu">← Назад в меню</a>
+</div>
+<script>
+  fetch('/api/orders').then(r => r.json()).then(orders => {
+      const tbody = document.querySelector('#ordersTable tbody');
+      orders.forEach(o => {
+          const status = o.status === 'NEW' ? 'Новый' : o.status === 'COOKING' ? 'Готовится' : 'Готов';
+          const dishes = o.dishes.map(d => d.name).join(', ');
+          tbody.innerHTML += `<tr>
+              <td>${o.id}</td>
+              <td>${o.created}</td>
+              <td>${status}</td>
+              <td>${dishes}</td>
+          </tr>`;
+      });
+  });
+</script>
+</body>
+</html>

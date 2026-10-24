@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Регистрация</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <h1>Регистрация</h1>
+  <form id="registerForm">
+    <input type="text" id="login" placeholder="Логин" required>
+    <input type="password" id="password" placeholder="Пароль" required>
+    <input type="text" id="address" placeholder="Адрес доставки" required>
+    <button type="submit">Зарегистрироваться</button>
+  </form>
+  <p>Есть аккаунт? <a href="/login">Войти</a></p>
+</div>
+<script>
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+              login: document.getElementById('login').value,
+              password: document.getElementById('password').value,
+              deliveryAddress: document.getElementById('address').value
+          })
+      });
+      window.location.href = '/login';
+  });
+</script>
+</body>
+</html>
