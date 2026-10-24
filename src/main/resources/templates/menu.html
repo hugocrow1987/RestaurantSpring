@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Меню</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <h1>Меню</h1>
+  <form id="orderForm">
+    <table id="dishesTable">
+      <thead>
+      <tr><th>Выбрать</th><th>Блюдо</th><th>Цена</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button type="submit">Заказать</button>
+  </form>
+  <a href="/orders.html">Мои заказы</a> | <a href="#" id="logout">Выйти</a>
+</div>
+<script>
+  fetch('/api/dishes').then(r => r.json()).then(dishes => {
+      const tbody = document.querySelector('#dishesTable tbody');
+      dishes.filter(d => d.available).forEach(d => {
+          tbody.innerHTML += `<tr>
+              <td><input type="checkbox" name="dish" value="${d.id}"></td>
+              <td>${d.name}</td>
+              <td>${d.price} ₽</td>
+          </tr>`;
+      });
+  });
+
+  document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dishIds = Array.from(document.querySelectorAll('input[name="dish"]:checked'))
+          .map(cb => Number(cb.value));
+      if (dishIds.length === 0) return alert('Выберите блюда');
+
+      await fetch('/api/orders', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({dishIds})
+      });
+      window.location.href = '/orders.html';
+  });
+
+  document.getElementById('logout').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/auth/logout', {method: 'POST'});
+      window.location.href = '/login';
+  });
+</script>
+</body>
+</html>
