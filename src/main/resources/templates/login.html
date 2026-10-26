@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход - Ресторан</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Ресторан с доставкой</h1>
+    <h2>Вход в систему</h2>
+    <form id="loginForm">
+        <input type="text" id="login" placeholder="Логин" required>
+        <input type="password" id="password" placeholder="Пароль" required>
+        <button type="submit">Войти</button>
+    </form>
+    <p>Нет аккаунта? <a href="/register.html">Зарегистрироваться</a></p>
+</div>
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                login: document.getElementById('login').value,
+                password: document.getElementById('password').value
+            })
+        });
+        const text = await res.text();
+        if (text === 'OK') window.location.href = '/menu';
+        else alert('Неверный логин или пароль');
+    });
+</script>
+</body>
+</html>
