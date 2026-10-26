@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Админ-панель</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+  <h1>Админ-панель</h1>
+  <h3>Добавить блюдо</h3>
+  <form id="addForm">
+    <input type="text" id="name" placeholder="Название" required>
+    <input type="number" step="0.01" id="price" placeholder="Цена" required>
+    <select id="available">
+      <option value="true">Доступно</option>
+      <option value="false">Недоступно</option>
+    </select>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <h3>Список блюд</h3>
+  <table id="dishesTable">
+    <thead>
+    <tr><th>ID</th><th>Название</th><th>Цена</th><th>Статус</th><th>Действие</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <a href="#" id="logout">Выйти</a>
+</div>
+<script>
+  async function loadDishes() {
+      const res = await fetch('/api/dishes');
+      const dishes = await res.json();
+      const tbody = document.querySelector('#dishesTable tbody');
+      tbody.innerHTML = '';
+      dishes.forEach(d => {
+          tbody.innerHTML += `<tr>
+              <td>${d.id}</td>
+              <td>${d.name}</td>
+              <td>${d.price} ₽</td>
+              <td>${d.available ? 'Да' : 'Нет'}</td>
+              <td>
+                  <button onclick="deleteDish(${d.id})">Удалить</button>
+              </td>
+          </tr>`;
+      });
+  }
+
+  async function deleteDish(id) {
+      if (confirm('Удалить блюдо?')) {
+          await fetch('/api/dishes/' + id, {method: 'DELETE'});
+          loadDishes();
+      }
+  }
+
+  document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/dishes', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+              name: document.getElementById('name').value,
+              price: Number(document.getElementById('price').value),
+              available: document.getElementById('available').value === 'true'
+          })
+      });
+      loadDishes();
+  });
+
+  document.getElementById('logout').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/auth/logout', {method: 'POST'});
+      window.location.href = '/login';
+  });
+
+  loadDishes();
+</script>
+</body>
+</html>
