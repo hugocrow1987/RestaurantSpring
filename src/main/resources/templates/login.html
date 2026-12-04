@@ -14,7 +14,7 @@
         <input type="password" id="password" placeholder="Пароль" required>
         <button type="submit">Войти</button>
     </form>
-    <p>Нет аккаунта? <a href="/register.html">Зарегистрироваться</a></p>
+    <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
 </div>
 <script>
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -28,8 +28,16 @@
             })
         });
         const text = await res.text();
-        if (text === 'OK') window.location.href = '/menu';
-        else alert('Неверный логин или пароль');
+        if (text === 'OK') {
+            const me = await fetch('/api/auth/me').then(r => r.json());
+            if (me && me.role === 'ADMIN') {
+                window.location.href = '/admin';
+            } else {
+                window.location.href = '/menu';
+            }
+        } else {
+            alert('Неверный логин или пароль');
+        }
     });
 </script>
 </body>

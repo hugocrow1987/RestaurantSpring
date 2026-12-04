@@ -17,7 +17,7 @@
     </table>
     <button type="submit">Заказать</button>
   </form>
-  <a href="/orders.html">Мои заказы</a> | <a href="#" id="logout">Выйти</a>
+  <a href="/orders">Мои заказы</a> | <a href="#" id="logout">Выйти</a>
 </div>
 <script>
   fetch('/api/dishes').then(r => r.json()).then(dishes => {
@@ -42,7 +42,7 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({dishIds})
       });
-      window.location.href = '/orders.html';
+      window.location.href = '/orders';
   });
 
   document.getElementById('logout').addEventListener('click', async (e) => {

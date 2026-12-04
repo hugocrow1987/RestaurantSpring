@@ -19,7 +19,8 @@
 <script>
   document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await fetch('/api/auth/register', {
+
+      const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
@@ -28,7 +29,21 @@
               deliveryAddress: document.getElementById('address').value
           })
       });
-      window.location.href = '/login';
+
+      const text = await res.text();
+
+      if (text === 'OK') {
+          // Автологин уже выполнен на сервере — идём в меню
+          window.location.href = '/menu';
+      } else if (text === 'LOGIN_TAKEN') {
+          alert('Этот логин уже занят. Выберите другой.');
+      } else if (text === 'EMPTY_LOGIN') {
+          alert('Логин не может быть пустым.');
+      } else if (text === 'EMPTY_PASSWORD') {
+          alert('Пароль не может быть пустым.');
+      } else {
+          alert('Ошибка регистрации: ' + text);
+      }
   });
 </script>
 </body>

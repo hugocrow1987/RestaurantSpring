@@ -4,6 +4,7 @@ import com.restaurant.entity.User;
 import com.restaurant.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 import java.util.Optional;
 
@@ -27,15 +28,36 @@ public class AuthController {
         return "FAILED";
     }
 
+
     @PostMapping("/register")
-    public User register(@RequestBody User user) {
+    public String register(@RequestBody User user, HttpSession session) {
+
+        if (user.getLogin() == null || user.getLogin().isBlank()) {
+            return "EMPTY_LOGIN";
+        }
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            return "EMPTY_PASSWORD";
+        }
+
+        if (userRepository.findByLogin(user.getLogin()).isPresent()) {
+            return "LOGIN_TAKEN";
+        }
+
         user.setRole(User.Role.CLIENT);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+
+        session.setAttribute("currentUser", saved);
+        return "OK";
     }
 
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
         return "OK";
+    }
+
+    @GetMapping("/me")
+    public User me(HttpSession session) {
+        return (User) session.getAttribute("currentUser");
     }
 }
